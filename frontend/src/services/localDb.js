@@ -1337,7 +1337,18 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     writeList(KEYS.EMPLOYEES, s.employees || []);
     writeList(KEYS.ATTENDANCE, s.attendance || []);
     if (s.worksettings) writeList(KEYS.SETTINGS, s.worksettings);
-    writeList(KEYS.USERS, s.users || []);
+    if (Array.isArray(s.users) && s.users.length > 0) {
+      writeList(KEYS.USERS, s.users);
+      // Keep the current session valid after restoring users from another device
+      const currentToken = localStorage.getItem('pg_token');
+      const stillExists = s.users.some((u) => u._id === currentToken && u.isActive);
+      if (!stillExists) {
+        const nextUser = s.users.find((u) => u.role === 'ADMIN' && u.isActive) || s.users.find((u) => u.isActive) || s.users[0];
+        if (nextUser?._id) {
+          localStorage.setItem('pg_token', nextUser._id);
+        }
+      }
+    }
     writeList(KEYS.AUDIT, s.auditlogs || []);
     writeList(KEYS.ALLOCATIONS, s.dateallocations || []);
     if (s.schedules) writeList(KEYS.SCHEDULES, s.schedules);

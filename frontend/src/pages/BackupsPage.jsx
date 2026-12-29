@@ -59,16 +59,45 @@ export default function BackupsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text());
+      const rawText = await file.text();
+      const parsed = JSON.parse(rawText);
       const snapshot = parsed.snapshot || parsed;
-      if (!snapshot.employees && !snapshot.attendance) {
-        toast.error('Invalid backup JSON file.');
+      if (!snapshot || (!Array.isArray(snapshot.employees) && !Array.isArray(snapshot.attendance))) {
+        toast.error('Invalid backup JSON file. Select a file downloaded from Backup & Restore.');
         return;
       }
-      const backups = JSON.parse(localStorage.getItem('pg_ls_backups') || '[]');
-      const name = parsed.name || `imported_backup_${Date.now()}`;
-      if (!backups.some((x) => x.name === name)) {
-        backups.unshift({
+
+      // Restore directly to localStorage first to avoid quota issues
+      localStorage.setItem('pg_ls_employees', JSON.stringify(snapshot.employees || []));
+      localStorage.setItem('pg_ls_attendance', JSON.stringify(snapshot.attendance || []));
+      if (snapshot.worksettings) {
+        localStorage.setItem('pg_ls_settings', JSON.stringify(snapshot.worksettings));
+      }
+      if (Array.isArray(snapshot.users) && snapshot.users.length > 0) {
+        localStorage.setItem('pg_ls_users', JSON.stringify(snapshot.users));
+        const currentToken = localStorage.getItem('pg_token');
+        if (!snapshot.users.some((u) => u._id === currentToken && u.isActive)) {
+          const nextUser =
+            snapshot.users.find((u) => u.role === 'ADMIN' && u.isActive) ||
+            snapshot.users.find((u) => u.isActive) ||
+            snapshot.users[0];
+          if (nextUser?._id) {
+            localStorage.setItem('pg_token', nextUser._id);
+          }
+        }
+      }
+      localStorage.setItem('pg_ls_audit_logs', JSON.stringify(snapshot.auditlogs || []));
+      localStorage.setItem('pg_ls_allocations', JSON.stringify(snapshot.dateallocations || []));
+      if (Array.isArray(snapshot.schedules) && snapshot.schedules.length > 0) {
+        localStorage.setItem('pg_ls_schedules', JSON.stringify(snapshot.schedules));
+      }
+
+      // Best-effort: save imported record into backup list (skip if storage is tight)
+      try {
+        const backups = JSON.parse(localStorage.getItem('pg_ls_backups') || '[]');
+        const name = parsed.name || `imported_backup_${Date.now()}`;
+        const filtered = backups.filter((x) => x.name !== name);
+        filtered.unshift({
           name,
           createdAt: parsed.createdAt || new Date().toISOString(),
           triggerType: 'IMPORTED',
@@ -80,13 +109,15 @@ export default function BackupsPage() {
           },
           snapshot,
         });
-        localStorage.setItem('pg_ls_backups', JSON.stringify(backups));
+        localStorage.setItem('pg_ls_backups', JSON.stringify(filtered.slice(0, 5)));
+      } catch {
+        // Ignore quota limit when caching backup history entry
       }
-      await api.post('/backups/restore', { backupName: name });
-      toast.success(`Restored from file "${file.name}".`);
+
+      toast.success(`Restored successfully from "${file.name}".`);
       loadBackups();
-    } catch {
-      toast.error('Failed to import backup file.');
+    } catch (err) {
+      toast.error(err?.message ? `Failed to import backup: ${err.message}` : 'Failed to import backup file.');
     } finally {
       e.target.value = '';
     }
