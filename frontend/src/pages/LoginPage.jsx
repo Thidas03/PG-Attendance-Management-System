@@ -9,7 +9,7 @@ export default function LoginPage() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [mode, setMode] = useState(null); // null = follow needsSetup, 'login', 'signup'
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -18,13 +18,14 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const showSignUpFields = needsSetup || isSignUp;
+  const isSignUp = mode ? mode === 'signup' : needsSetup;
+  const isInitialSetup = needsSetup && isSignUp;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (showSignUpFields) {
+    if (isSignUp) {
       if (password !== confirmPassword) {
         setError('Passwords do not match.');
         return;
@@ -37,7 +38,7 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      if (needsSetup) {
+      if (isInitialSetup) {
         await setupAdmin(name, username, password);
         toast.success('Administrator account created. Welcome to Pathumi Garment!');
       } else if (isSignUp) {
@@ -67,7 +68,7 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="p-8 space-y-5">
-          {needsSetup ? (
+          {isInitialSetup ? (
             <div className="p-3.5 rounded-xl bg-navy-50 border border-navy-200 flex items-start gap-3">
               <ShieldCheck className="w-5 h-5 text-navy-700 shrink-0 mt-0.5" />
               <div className="text-xs text-navy-900">
@@ -81,7 +82,7 @@ export default function LoginPage() {
             <div>
               <h2 className="text-lg font-semibold text-slate-900">Create Account</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Sign up for a staff account to access attendance records.
+                Register an account to access attendance records.
               </p>
             </div>
           ) : (
@@ -99,10 +100,10 @@ export default function LoginPage() {
             </div>
           )}
 
-          {showSignUpFields && (
+          {isSignUp && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {needsSetup ? 'Administrator Full Name' : 'Full Name'}
+                {isInitialSetup ? 'Administrator Full Name' : 'Full Name'}
               </label>
               <input
                 type="text"
@@ -145,7 +146,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {showSignUpFields && (
+          {isSignUp && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Confirm Password
@@ -164,7 +165,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          {isSignUp && !needsSetup && (
+          {isSignUp && !isInitialSetup && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Account Role
@@ -174,8 +175,8 @@ export default function LoginPage() {
                 onChange={(e) => setRole(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
               >
-                <option value="ADMIN">Administrator (Full Access — Add Employees & Settings)</option>
-                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Attendance & Reports)</option>
+                <option value="ADMIN">Administrator (Full Access)</option>
+                <option value="ATTENDANCE_STAFF">Attendance Staff</option>
               </select>
             </div>
           )}
@@ -187,78 +188,44 @@ export default function LoginPage() {
           >
             {submitting
               ? 'Please wait...'
-              : needsSetup
+              : isInitialSetup
                 ? 'Create Administrator Account'
                 : isSignUp
                   ? 'Sign Up'
                   : 'Sign In'}
           </button>
 
-          {!needsSetup && (
-            <div className="text-center text-xs text-slate-600 pt-1">
-              {isSignUp ? (
-                <>
-                  Already have an account?{' '}
-                  {isSignUp && !needsSetup && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Account Role
-              </label>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
-              >
-                <option value="ADMIN">Administrator (Full Access — Add Employees & Settings)</option>
-                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Attendance & Reports)</option>
-              </select>
-            </div>
-          )}
-
-          <button
-                    type="button"
-                    onClick={() => {
-                      setIsSignUp(false);
-                      setError('');
-                    }}
-                    className="font-semibold text-navy-800 hover:underline"
-                  >
-                    Sign In
-                  </button>
-                </>
-              ) : (
-                <>
-                  Don&apos;t have an account?{' '}
-                  {isSignUp && !needsSetup && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Account Role
-              </label>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
-              >
-                <option value="ADMIN">Administrator (Full Access — Add Employees & Settings)</option>
-                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Attendance & Reports)</option>
-              </select>
-            </div>
-          )}
-
-          <button
-                    type="button"
-                    onClick={() => {
-                      setIsSignUp(true);
-                      setError('');
-                    }}
-                    className="font-semibold text-navy-800 hover:underline"
-                  >
-                    Sign Up
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+          <div className="text-center text-xs text-slate-600 pt-1">
+            {isSignUp ? (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError('');
+                  }}
+                  className="font-semibold text-navy-800 hover:underline"
+                >
+                  Sign In
+                </button>
+              </>
+            ) : (
+              <>
+                Don&apos;t have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setError('');
+                  }}
+                  className="font-semibold text-navy-800 hover:underline"
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
+          </div>
         </form>
       </div>
     </div>
