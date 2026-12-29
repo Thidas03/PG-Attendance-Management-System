@@ -50,8 +50,6 @@ export function exportCompanyReportPDF(reportData) {
       'Present',
       'Absent',
       'Half Day',
-      'Leave',
-      'Missing',
       'Working Hrs',
       'OT Hrs',
     ]],
@@ -64,8 +62,6 @@ export function exportCompanyReportPDF(reportData) {
       r.presentDays,
       r.absentDays,
       r.halfDays,
-      r.leaveDays,
-      r.missingDays,
       formatMinutes(r.totalWorkingMinutes),
       formatMinutes(r.totalOvertimeMinutes),
     ]),
@@ -78,8 +74,6 @@ export function exportCompanyReportPDF(reportData) {
       totals.totalPresentDays,
       totals.totalAbsentDays,
       totals.totalHalfDays,
-      totals.totalLeaveDays,
-      totals.totalMissingRecords,
       formatMinutes(totals.totalWorkingMinutes),
       formatMinutes(totals.totalOvertimeMinutes),
     ]],
@@ -115,8 +109,6 @@ export async function exportCompanyReportExcel(reportData) {
     'Present Days',
     'Absent Days',
     'Half Days',
-    'Leave Days',
-    'Missing Records',
     'Working Hours',
     'OT Hours',
   ]);
@@ -137,8 +129,6 @@ export async function exportCompanyReportExcel(reportData) {
       r.presentDays,
       r.absentDays,
       r.halfDays,
-      r.leaveDays,
-      r.missingDays,
       formatMinutes(r.totalWorkingMinutes),
       formatMinutes(r.totalOvertimeMinutes),
     ]);
@@ -153,8 +143,6 @@ export async function exportCompanyReportExcel(reportData) {
     totals.totalPresentDays,
     totals.totalAbsentDays,
     totals.totalHalfDays,
-    totals.totalLeaveDays,
-    totals.totalMissingRecords,
     formatMinutes(totals.totalWorkingMinutes),
     formatMinutes(totals.totalOvertimeMinutes),
   ]);
@@ -213,7 +201,7 @@ export function exportEmployeeReportPDF(reportData) {
   doc.setFontSize(9.5);
   doc.setTextColor(20, 36, 71);
   doc.text(
-    `Summary: Present: ${summary.presentDays} | Absent: ${summary.absentDays} | Half Days: ${summary.halfDays} | Leave: ${summary.leaveDays} | Working: ${formatMinutes(summary.totalWorkingMinutes)} | OT: ${formatMinutes(summary.totalOvertimeMinutes)}`,
+    `Summary: Present: ${summary.presentDays} | Absent: ${summary.absentDays} | Half Days: ${summary.halfDays} | Working: ${formatMinutes(summary.totalWorkingMinutes)} | OT: ${formatMinutes(summary.totalOvertimeMinutes)}`,
     14,
     Math.min(finalY, 282)
   );
@@ -274,8 +262,6 @@ export async function exportEmployeeReportExcel(reportData) {
     `Half Day: ${summary.halfDays}`,
     `Working: ${formatMinutes(summary.totalWorkingMinutes)}`,
     `OT: ${formatMinutes(summary.totalOvertimeMinutes)}`,
-    `Leave: ${summary.leaveDays}`,
-    `Missing: ${summary.missingDays}`,
   ]);
   summaryRow.font = { bold: true };
 

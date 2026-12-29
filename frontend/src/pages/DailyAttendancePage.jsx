@@ -578,12 +578,7 @@ export default function DailyAttendancePage() {
                                   breakMinutes: 60,
                                   status: 'PRESENT',
                                 });
-                              } else if (
-                                val === 'ABSENT' ||
-                                val === 'LEAVE' ||
-                                val === 'HOLIDAY' ||
-                                val === 'WEEKLY_OFF'
-                              ) {
+                              } else if (val === 'ABSENT' || val === 'HOLIDAY') {
                                 updateRow(row.employeeId, { status: val });
                               }
                             }}
@@ -596,9 +591,7 @@ export default function DailyAttendancePage() {
                             <option value="8-6">8:00 – 6:00 (OT)</option>
                             <option value="8-6.30">8:00 – 6:30 (OT)</option>
                             <option value="ABSENT">Absent</option>
-                            <option value="LEAVE">Leave</option>
                             <option value="HOLIDAY">Holiday</option>
-                            <option value="WEEKLY_OFF">Weekly Off</option>
                           </select>
                         ) : (
                           <span className="text-[11px] text-slate-400">Saved</span>
@@ -800,12 +793,7 @@ export default function DailyAttendancePage() {
                         breakMinutes: 60,
                         status: 'PRESENT',
                       }));
-                    } else if (
-                      val === 'ABSENT' ||
-                      val === 'LEAVE' ||
-                      val === 'HOLIDAY' ||
-                      val === 'WEEKLY_OFF'
-                    ) {
+                    } else if (val === 'ABSENT' || val === 'HOLIDAY') {
                       setEditForm((prev) => ({
                         ...prev,
                         getIn: '',
@@ -824,9 +812,7 @@ export default function DailyAttendancePage() {
                   <option value="8-6">8:00 – 6:00 (1.0 + 1h OT)</option>
                   <option value="8-6.30">8:00 – 6:30 (1.0 + 1.5h OT)</option>
                   <option value="ABSENT">Absent</option>
-                  <option value="LEAVE">Leave</option>
                   <option value="HOLIDAY">Holiday</option>
-                  <option value="WEEKLY_OFF">Weekly Off</option>
                 </select>
               </div>
 

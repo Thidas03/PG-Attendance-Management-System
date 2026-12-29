@@ -383,13 +383,7 @@ export default function CalendarPage() {
           <span className="w-2.5 h-2.5 rounded-full bg-red-500" /> Absent
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> Leave
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-purple-500" /> Holiday / Off
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Missing Entry
+          <span className="w-2.5 h-2.5 rounded-full bg-purple-500" /> Holiday
         </span>
         <span className="flex items-center gap-1.5">
           <span className="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">
@@ -478,11 +472,7 @@ export default function CalendarPage() {
                     <div className="space-y-0.5 text-[11px] font-semibold leading-tight">
                       {d.present > 0 && <div className="text-emerald-700">P: {d.present}</div>}
                       {d.absent > 0 && <div className="text-red-600">A: {d.absent}</div>}
-                      {d.leave > 0 && <div className="text-blue-600">L: {d.leave}</div>}
-                      {(d.holiday > 0 || d.weeklyOff > 0) && (
-                        <div className="text-purple-600">H/Off: {d.holiday + d.weeklyOff}</div>
-                      )}
-                      {d.missing > 0 && <div className="text-amber-600">Miss: {d.missing}</div>}
+                      {d.holiday > 0 && <div className="text-purple-600">H: {d.holiday}</div>}
                     </div>
                   ) : (
                     <span className="text-[10px] text-slate-400">No entries</span>

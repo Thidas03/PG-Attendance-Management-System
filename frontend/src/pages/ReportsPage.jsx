@@ -263,8 +263,6 @@ export default function ReportsPage() {
                   <th className="px-4 py-3">Present</th>
                   <th className="px-4 py-3">Absent</th>
                   <th className="px-4 py-3">Half Day</th>
-                  <th className="px-4 py-3">Leave</th>
-                  <th className="px-4 py-3">Missing</th>
                   <th className="px-4 py-3">Working Hrs</th>
                   <th className="px-4 py-3">OT Hrs</th>
                 </tr>
@@ -278,8 +276,6 @@ export default function ReportsPage() {
                     <td className="px-4 py-3 text-emerald-700 font-semibold">{r.presentDays}</td>
                     <td className="px-4 py-3 text-red-600 font-semibold">{r.absentDays}</td>
                     <td className="px-4 py-3 text-teal-700">{r.halfDays}</td>
-                    <td className="px-4 py-3 text-blue-600">{r.leaveDays}</td>
-                    <td className="px-4 py-3 text-amber-600">{r.missingDays}</td>
                     <td className="px-4 py-3 font-medium">{formatMinutes(r.totalWorkingMinutes)}</td>
                     <td className="px-4 py-3 font-bold text-orange-600">
                       {formatMinutes(r.totalOvertimeMinutes)}
@@ -356,7 +352,6 @@ export default function ReportsPage() {
             <span>Present: {employeeReport.summary.presentDays}</span>
             <span>Absent: {employeeReport.summary.absentDays}</span>
             <span>Half Days: {employeeReport.summary.halfDays}</span>
-            <span>Leave: {employeeReport.summary.leaveDays}</span>
             <span>Total Working: {formatMinutes(employeeReport.summary.totalWorkingMinutes)}</span>
             <span className="text-orange-600">
               Total OT: {formatMinutes(employeeReport.summary.totalOvertimeMinutes)}

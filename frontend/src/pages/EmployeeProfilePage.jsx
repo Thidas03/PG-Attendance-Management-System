@@ -140,7 +140,7 @@ export default function EmployeeProfilePage() {
       </div>
 
       {/* Monthly Summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
           <p className="text-xs text-slate-500">Working Days</p>
           <p className="text-2xl font-bold text-navy-900 mt-1">{summary.totalWorkingDays ?? summary.presentDays}</p>
@@ -156,10 +156,6 @@ export default function EmployeeProfilePage() {
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
           <p className="text-xs text-slate-500">Half Days</p>
           <p className="text-2xl font-bold text-teal-700 mt-1">{summary.halfDays}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200">
-          <p className="text-xs text-slate-500">Leave</p>
-          <p className="text-2xl font-bold text-blue-600 mt-1">{summary.leaveDays}</p>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
           <p className="text-xs text-slate-500 flex items-center gap-1">

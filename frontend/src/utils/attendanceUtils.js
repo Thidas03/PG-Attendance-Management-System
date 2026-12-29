@@ -4,10 +4,7 @@ export const ATTENDANCE_STATUS_OPTIONS = [
   { value: 'PRESENT', label: 'Present' },
   { value: 'ABSENT', label: 'Absent' },
   { value: 'HALF_DAY', label: 'Half Day' },
-  { value: 'LEAVE', label: 'Leave' },
   { value: 'HOLIDAY', label: 'Holiday' },
-  { value: 'WEEKLY_OFF', label: 'Weekly Off' },
-  { value: 'MISSING_TIME_ENTRY', label: 'Missing Time Entry' },
 ];
 
 export function formatMinutes(totalMinutes) {

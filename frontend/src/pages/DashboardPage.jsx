@@ -126,9 +126,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <p className="mt-3 text-3xl font-bold text-red-600">{stats.absentToday}</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Leave: {todayOverview.leave || 0} | Missing: {todayOverview.missing || 0}
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Recorded absent today</p>
         </div>
 
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -153,7 +151,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <h3 className="text-base font-semibold text-slate-900 mb-1">Attendance Trend (This Month)</h3>
-          <p className="text-xs text-slate-500 mb-4">Present vs Absent vs Leave</p>
+          <p className="text-xs text-slate-500 mb-4">Present vs Absent</p>
           {chartData.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-slate-400 text-sm">
               <Calendar className="w-8 h-8 mb-2 opacity-50" />
@@ -170,7 +168,6 @@ export default function DashboardPage() {
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="present" name="Present" fill="#10b981" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="absent" name="Absent" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="leave" name="Leave" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -221,17 +218,9 @@ export default function DashboardPage() {
               <span className="text-slate-600">Total Half Days</span>
               <span className="font-semibold text-teal-700">{monthOverview.halfDays || 0}</span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
+            <div className="flex justify-between py-2">
               <span className="text-slate-600">Total Absent Days</span>
               <span className="font-semibold text-red-600">{monthOverview.absentDays || 0}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">Total Leave Days</span>
-              <span className="font-semibold text-blue-600">{monthOverview.leaveDays || 0}</span>
-            </div>
-            <div className="flex justify-between py-2">
-              <span className="text-slate-600">Missing Time Entries</span>
-              <span className="font-semibold text-amber-600">{monthOverview.missingDays || 0}</span>
             </div>
           </div>
         </div>
