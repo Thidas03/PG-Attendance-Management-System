@@ -1272,7 +1272,7 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
       data: {
         stats: {
           totalActiveEmployees,
-          presentToday: todayOverview.present + todayOverview.halfDay,
+          presentToday: todayOverview.present,
           absentToday: todayOverview.absent,
           totalOvertimeMinutesThisMonth: monthOverview.totalOvertimeMinutes,
         },
