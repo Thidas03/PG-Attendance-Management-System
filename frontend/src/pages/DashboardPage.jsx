@@ -152,7 +152,7 @@ export default function DashboardPage() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <h3 className="text-base font-semibold text-slate-900 mb-1">Attendance Trend (Recent Days)</h3>
+          <h3 className="text-base font-semibold text-slate-900 mb-1">Attendance Trend (This Month)</h3>
           <p className="text-xs text-slate-500 mb-4">Present vs Absent vs Leave</p>
           {chartData.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-slate-400 text-sm">

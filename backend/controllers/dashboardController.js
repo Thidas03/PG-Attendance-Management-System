@@ -96,7 +96,7 @@ exports.getDashboardSummary = async (req, res, next) => {
       }
     }
 
-    const chartData = Array.from(dailyMap.values()).slice(-14);
+    const chartData = Array.from(dailyMap.values());
 
     res.json({
       stats: {

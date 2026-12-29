@@ -1260,7 +1260,7 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
         },
         todayOverview,
         monthOverview,
-        chartData: Array.from(dailyMap.values()).slice(-14),
+        chartData: Array.from(dailyMap.values()),
         recentEntries,
       },
     };
