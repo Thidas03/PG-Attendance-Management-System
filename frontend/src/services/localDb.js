@@ -754,7 +754,67 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
       b.totalOvertimeMinutes += r.overtimeMinutes || 0;
     }
 
-    return { data: { year, month, totalActiveEmployees, days: Object.values(dayMap) } };
+    // Build separate list of dates from OTHER months allocated INTO this month
+    const allAllocations = readList(KEYS.ALLOCATIONS, []);
+    const allAttendance = readList(KEYS.ATTENDANCE, []);
+    const incomingDateSet = new Set();
+    const incomingAllocMap = new Map();
+
+    for (const a of allAllocations) {
+      if (a.allocatedMonth === monthPrefix && !a.actualDate.startsWith(monthPrefix)) {
+        incomingDateSet.add(a.actualDate);
+        incomingAllocMap.set(a.actualDate, a);
+      }
+    }
+    for (const r of allAttendance) {
+      if ((r.attendanceMonth || r.date.slice(0, 7)) === monthPrefix && !r.date.startsWith(monthPrefix)) {
+        incomingDateSet.add(r.date);
+      }
+    }
+
+    const allocatedInMap = {};
+    for (const d of Array.from(incomingDateSet).sort()) {
+      const a = incomingAllocMap.get(d);
+      allocatedInMap[d] = {
+        date: d,
+        allocatedMonth: monthPrefix,
+        allocationReason: a?.reason || '',
+        scheduleName: a?.scheduleName || '',
+        totalRecorded: 0,
+        present: 0,
+        absent: 0,
+        halfDay: 0,
+        holiday: 0,
+        totalWorkingMinutes: 0,
+        totalOvertimeMinutes: 0,
+      };
+    }
+
+    for (const r of allAttendance) {
+      const b = allocatedInMap[r.date];
+      if (!b) continue;
+      if ((r.attendanceMonth || r.date.slice(0, 7)) !== monthPrefix) continue;
+      b.totalRecorded += 1;
+      if (r.status === 'PRESENT') b.present += 1;
+      else if (r.status === 'ABSENT') b.absent += 1;
+      else if (r.status === 'HALF_DAY') {
+        b.present += 1;
+        b.halfDay += 1;
+      } else if (r.status === 'HOLIDAY') b.holiday += 1;
+      b.totalWorkingMinutes += r.workingMinutes || 0;
+      b.totalOvertimeMinutes += r.overtimeMinutes || 0;
+      if (!b.scheduleName && r.scheduleName) b.scheduleName = r.scheduleName;
+    }
+
+    return {
+      data: {
+        year,
+        month,
+        totalActiveEmployees,
+        days: Object.values(dayMap),
+        allocatedInDays: Object.values(allocatedInMap),
+      },
+    };
   }
 
   if (m === 'POST' && cleanUrl === '/attendance/bulk') {

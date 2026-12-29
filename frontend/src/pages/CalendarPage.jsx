@@ -12,6 +12,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { formatMinutes } from '../utils/attendanceUtils';
 import ConfirmModal from '../components/ConfirmModal';
 
 const MONTHS = [
@@ -47,13 +48,16 @@ export default function CalendarPage() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [calendarData, setCalendarData] = useState({ days: [], totalActiveEmployees: 0 });
+  const [calendarData, setCalendarData] = useState({
+    days: [],
+    allocatedInDays: [],
+    totalActiveEmployees: 0,
+  });
   const [loading, setLoading] = useState(true);
 
   // Month Allocation & Date Schedule State (Admin)
   const [selectMode, setSelectMode] = useState(false);
   const [selectedDates, setSelectedDates] = useState([]);
-  const [countInOtherMonth, setCountInOtherMonth] = useState(false);
   const [targetMonth, setTargetMonth] = useState(month === 12 ? 1 : month + 1);
   const [targetYear, setTargetYear] = useState(month === 12 ? year + 1 : year);
   const [allocationReason, setAllocationReason] = useState('');
@@ -117,10 +121,9 @@ export default function CalendarPage() {
     if (selectedDates.length === 0) return;
     setSavingAlloc(true);
     try {
-      const allocatedMonth =
-        resetToActual || !countInOtherMonth
-          ? null
-          : `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+      const allocatedMonth = resetToActual
+        ? null
+        : `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
 
       const res = await api.post('/attendance/allocate-month', {
         dates: selectedDates,
@@ -154,10 +157,9 @@ export default function CalendarPage() {
 
     if (hasExistingAttendance) {
       setPendingReset(resetToActual);
-      const actionLabel =
-        resetToActual || !countInOtherMonth
-          ? 'reset the attendance month allocation to the actual calendar month'
-          : `allocate attendance to ${MONTHS[targetMonth - 1]} ${targetYear}`;
+      const actionLabel = resetToActual
+        ? 'reset the attendance month allocation to the actual calendar month'
+        : `allocate attendance to ${MONTHS[targetMonth - 1]} ${targetYear}`;
       setConfirmMessage(
         `One or more selected dates already have saved attendance records. Are you sure you want to ${actionLabel} for ${selectedDates.length} date(s)?`
       );
@@ -269,51 +271,37 @@ export default function CalendarPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100">
-            <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-navy-900">Allocate To Month:</span>
+              <select
+                value={targetMonth}
+                onChange={(e) => setTargetMonth(Number(e.target.value))}
+                className="px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold"
+              >
+                {MONTHS.map((m, idx) => (
+                  <option key={m} value={idx + 1}>
+                    {m}
+                  </option>
+                ))}
+              </select>
               <input
-                type="checkbox"
-                checked={countInOtherMonth}
-                onChange={(e) => setCountInOtherMonth(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-navy-800 focus:ring-navy-600"
+                type="number"
+                min="2020"
+                max="2099"
+                value={targetYear}
+                onChange={(e) => setTargetYear(Number(e.target.value))}
+                className="w-24 px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold"
               />
-              Count this date in another month
-            </label>
+            </div>
 
-            {countInOtherMonth && (
-              <>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500">Count Attendance In:</span>
-                  <select
-                    value={targetMonth}
-                    onChange={(e) => setTargetMonth(Number(e.target.value))}
-                    className="px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white font-medium"
-                  >
-                    {MONTHS.map((m, idx) => (
-                      <option key={m} value={idx + 1}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    min="2020"
-                    max="2099"
-                    value={targetYear}
-                    onChange={(e) => setTargetYear(Number(e.target.value))}
-                    className="w-24 px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white font-medium"
-                  />
-                </div>
-
-                <input
-                  type="text"
-                  value={allocationReason}
-                  onChange={(e) => setAllocationReason(e.target.value)}
-                  placeholder="Optional reason (e.g., Shift counted in Dec payroll)"
-                  className="flex-1 min-w-[220px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm"
-                />
-              </>
-            )}
+            <input
+              type="text"
+              value={allocationReason}
+              onChange={(e) => setAllocationReason(e.target.value)}
+              placeholder="Optional reason (e.g., Counted in Dec payroll)"
+              className="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm"
+            />
 
             <div className="flex items-center gap-2 ml-auto">
               <button
@@ -325,16 +313,14 @@ export default function CalendarPage() {
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset to Actual Month
               </button>
-              {countInOtherMonth && (
-                <button
-                  type="button"
-                  disabled={selectedDates.length === 0 || savingAlloc}
-                  onClick={() => handleRequestAllocation(false)}
-                  className="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold disabled:opacity-50"
-                >
-                  {savingAlloc ? 'Applying...' : 'Apply Allocation'}
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={selectedDates.length === 0 || savingAlloc}
+                onClick={() => handleRequestAllocation(false)}
+                className="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold disabled:opacity-50"
+              >
+                {savingAlloc ? 'Applying...' : 'Apply Allocation'}
+              </button>
             </div>
           </div>
 
@@ -392,6 +378,56 @@ export default function CalendarPage() {
           Allocated to Another Month
         </span>
       </div>
+
+      {/* Allocated Dates From Other Months (Counted in This Month) */}
+      {calendarData.allocatedInDays?.length > 0 && (
+        <div className="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-4 space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-indigo-950">
+                Allocated Dates Counted in {MONTHS[month - 1]} {year} ({calendarData.allocatedInDays.length})
+              </h3>
+              <p className="text-xs text-indigo-700">
+                These dates were worked in another month and allocated here. Click a date to view or edit its attendance.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {calendarData.allocatedInDays.map((d) => (
+              <button
+                key={d.date}
+                type="button"
+                onClick={() => navigate(`/attendance?date=${d.date}`)}
+                className="bg-white p-3.5 rounded-xl border border-indigo-200 hover:border-indigo-500 shadow-sm text-left flex flex-col gap-2 transition"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900">{d.date}</span>
+                  <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                    From {formatShortYearMonth(d.date.slice(0, 7))}
+                  </span>
+                </div>
+                {d.scheduleName && (
+                  <span className="inline-block w-fit px-1.5 py-0.5 rounded bg-navy-100 text-navy-800 text-[10px] font-semibold">
+                    {d.scheduleName}
+                  </span>
+                )}
+                {d.totalRecorded > 0 ? (
+                  <div className="flex flex-wrap gap-2.5 text-[11px] font-semibold">
+                    {d.present > 0 && <span className="text-emerald-700">P: {d.present}</span>}
+                    {d.absent > 0 && <span className="text-red-600">A: {d.absent}</span>}
+                    {d.holiday > 0 && <span className="text-purple-600">H: {d.holiday}</span>}
+                    {d.totalOvertimeMinutes > 0 && (
+                      <span className="text-orange-600">OT: {formatMinutes(d.totalOvertimeMinutes)}</span>
+                    )}
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-slate-400">No entries yet — click to mark</span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
         <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold uppercase text-slate-500">
