@@ -99,8 +99,11 @@ exports.getMonthlyCompanyReport = async (req, res, next) => {
       // - Exclude holidays and weekly offs from ordinary absence calculations
       // - Do not treat missing attendance records as confirmed absences
       if (r.status === 'PRESENT') row.presentDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        row.halfDays += 1;
+        row.presentDays += 1;
+      }
       else if (r.status === 'ABSENT') row.absentDays += 1;
-      else if (r.status === 'HALF_DAY') row.halfDays += 1;
       else if (r.status === 'LEAVE') row.leaveDays += 1;
       else if (r.status === 'HOLIDAY') row.holidayDays += 1;
       else if (r.status === 'WEEKLY_OFF') row.weeklyOffDays += 1;
@@ -117,7 +120,7 @@ exports.getMonthlyCompanyReport = async (req, res, next) => {
     const rows = Array.from(rowsMap.values()).map((r) => ({
       ...r,
       allocatedFromOtherMonthDays: r.allocatedFromOtherMonthDays || 0,
-      totalWorkingDays: r.presentDays + r.halfDays * 0.5,
+      totalWorkingDays: r.presentDays - r.halfDays * 0.5,
     }));
     const totals = rows.reduce(
       (acc, r) => {
@@ -255,8 +258,11 @@ exports.getEmployeeMonthlyReport = async (req, res, next) => {
 
     for (const r of records) {
       if (r.status === 'PRESENT') summary.presentDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        summary.halfDays += 1;
+        summary.presentDays += 1;
+      }
       else if (r.status === 'ABSENT') summary.absentDays += 1;
-      else if (r.status === 'HALF_DAY') summary.halfDays += 1;
       else if (r.status === 'LEAVE') summary.leaveDays += 1;
       else if (r.status === 'HOLIDAY') summary.holidayDays += 1;
       else if (r.status === 'WEEKLY_OFF') summary.weeklyOffDays += 1;
@@ -265,7 +271,7 @@ exports.getEmployeeMonthlyReport = async (req, res, next) => {
       summary.totalWorkingMinutes += r.workingMinutes || 0;
       summary.totalOvertimeMinutes += r.overtimeMinutes || 0;
     }
-    summary.totalWorkingDays = summary.presentDays + summary.halfDays * 0.5;
+    summary.totalWorkingDays = summary.presentDays - summary.halfDays * 0.5;
 
     res.json({
       employee,

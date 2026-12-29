@@ -567,8 +567,11 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     };
     for (const r of records) {
       if (r.status === 'PRESENT') summary.presentDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        summary.halfDays += 1;
+        summary.presentDays += 1;
+      }
       else if (r.status === 'ABSENT') summary.absentDays += 1;
-      else if (r.status === 'HALF_DAY') summary.halfDays += 1;
       else if (r.status === 'LEAVE') summary.leaveDays += 1;
       else if (r.status === 'HOLIDAY') summary.holidayDays += 1;
       else if (r.status === 'WEEKLY_OFF') summary.weeklyOffDays += 1;
@@ -576,7 +579,7 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
       summary.totalWorkingMinutes += r.workingMinutes || 0;
       summary.totalOvertimeMinutes += r.overtimeMinutes || 0;
     }
-    summary.totalWorkingDays = summary.presentDays + summary.halfDays * 0.5;
+    summary.totalWorkingDays = summary.presentDays - summary.halfDays * 0.5;
 
     return {
       data: {
@@ -738,8 +741,11 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
       if (!b) continue;
       b.totalRecorded += 1;
       if (r.status === 'PRESENT') b.present += 1;
+      else if (r.status === 'HALF_DAY') {
+        b.halfDay += 1;
+        b.present += 1;
+      }
       else if (r.status === 'ABSENT') b.absent += 1;
-      else if (r.status === 'HALF_DAY') b.halfDay += 1;
       else if (r.status === 'LEAVE') b.leave += 1;
       else if (r.status === 'HOLIDAY') b.holiday += 1;
       else if (r.status === 'WEEKLY_OFF') b.weeklyOff += 1;
@@ -1052,8 +1058,11 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
       const row = rowsMap.get(r.employeeId);
       if (!row) continue;
       if (r.status === 'PRESENT') row.presentDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        row.halfDays += 1;
+        row.presentDays += 1;
+      }
       else if (r.status === 'ABSENT') row.absentDays += 1;
-      else if (r.status === 'HALF_DAY') row.halfDays += 1;
       else if (r.status === 'LEAVE') row.leaveDays += 1;
       else if (r.status === 'HOLIDAY') row.holidayDays += 1;
       else if (r.status === 'WEEKLY_OFF') row.weeklyOffDays += 1;
@@ -1068,7 +1077,7 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
 
     const rows = Array.from(rowsMap.values()).map((r) => ({
       ...r,
-      totalWorkingDays: r.presentDays + r.halfDays * 0.5,
+      totalWorkingDays: r.presentDays - r.halfDays * 0.5,
     }));
 
     const totals = rows.reduce(
@@ -1177,8 +1186,11 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     };
     for (const r of records) {
       if (r.status === 'PRESENT') summary.presentDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        summary.halfDays += 1;
+        summary.presentDays += 1;
+      }
       else if (r.status === 'ABSENT') summary.absentDays += 1;
-      else if (r.status === 'HALF_DAY') summary.halfDays += 1;
       else if (r.status === 'LEAVE') summary.leaveDays += 1;
       else if (r.status === 'HOLIDAY') summary.holidayDays += 1;
       else if (r.status === 'WEEKLY_OFF') summary.weeklyOffDays += 1;
@@ -1186,7 +1198,7 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
       summary.totalWorkingMinutes += r.workingMinutes || 0;
       summary.totalOvertimeMinutes += r.overtimeMinutes || 0;
     }
-    summary.totalWorkingDays = summary.presentDays + summary.halfDays * 0.5;
+    summary.totalWorkingDays = summary.presentDays - summary.halfDays * 0.5;
 
     return {
       data: {
@@ -1216,8 +1228,11 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     const todayOverview = { date: today, present: 0, absent: 0, halfDay: 0, leave: 0, missing: 0, totalRecorded: todayRecords.length };
     for (const r of todayRecords) {
       if (r.status === 'PRESENT') todayOverview.present += 1;
+      else if (r.status === 'HALF_DAY') {
+        todayOverview.halfDay += 1;
+        todayOverview.present += 1;
+      }
       else if (r.status === 'ABSENT') todayOverview.absent += 1;
-      else if (r.status === 'HALF_DAY') todayOverview.halfDay += 1;
       else if (r.status === 'LEAVE') todayOverview.leave += 1;
       else if (r.status === 'MISSING_TIME_ENTRY') todayOverview.missing += 1;
     }
@@ -1229,8 +1244,11 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     }
     for (const r of monthRecords) {
       if (r.status === 'PRESENT') monthOverview.presentDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        monthOverview.halfDays += 1;
+        monthOverview.presentDays += 1;
+      }
       else if (r.status === 'ABSENT') monthOverview.absentDays += 1;
-      else if (r.status === 'HALF_DAY') monthOverview.halfDays += 1;
       else if (r.status === 'LEAVE') monthOverview.leaveDays += 1;
       else if (r.status === 'MISSING_TIME_ENTRY') monthOverview.missingDays += 1;
       monthOverview.totalWorkingMinutes += r.workingMinutes || 0;
