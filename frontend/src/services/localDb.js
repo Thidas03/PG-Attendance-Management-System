@@ -210,14 +210,14 @@ function populateEmployee(emp, schedules) {
     ...emp,
     defaultSchedule: sched
       ? {
-          _id: sched._id,
-          name: sched.name,
-          startTime: sched.startTime,
-          endTime: sched.endTime,
-          breakMinutes: sched.breakMinutes,
-          expectedWorkingMinutes: sched.expectedWorkingMinutes,
-          otRule: sched.otRule,
-        }
+        _id: sched._id,
+        name: sched.name,
+        startTime: sched.startTime,
+        endTime: sched.endTime,
+        breakMinutes: sched.breakMinutes,
+        expectedWorkingMinutes: sched.expectedWorkingMinutes,
+        otRule: sched.otRule,
+      }
       : null,
   };
 }
@@ -276,12 +276,7 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     if (users.some((u) => u.username === uname)) {
       throw httpError(409, 'Username already exists.');
     }
-    const role =
-      users.length === 0
-        ? 'ADMIN'
-        : ['ADMIN', 'ATTENDANCE_STAFF'].includes(data.role)
-        ? data.role
-        : 'ATTENDANCE_STAFF';
+    const role = ['ADMIN', 'ATTENDANCE_STAFF'].includes(data.role) ? data.role : 'ADMIN';
     const created = {
       _id: uid('usr'),
       name: data.name.trim(),
@@ -694,12 +689,12 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
         date,
         allocation: alloc
           ? {
-              allocatedMonth: alloc.allocatedMonth || date.slice(0, 7),
-              scheduleId: alloc.scheduleId || null,
-              scheduleName: allocSched?.name || alloc.scheduleName || '',
-              schedule: allocSched,
-              reason: alloc.reason || '',
-            }
+            allocatedMonth: alloc.allocatedMonth || date.slice(0, 7),
+            scheduleId: alloc.scheduleId || null,
+            scheduleName: allocSched?.name || alloc.scheduleName || '',
+            schedule: allocSched,
+            reason: alloc.reason || '',
+          }
           : null,
         schedules: activeSchedules,
         settings: getSettingsDoc(),
@@ -840,13 +835,13 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     const settings = getSettingsDoc();
     const sched = record.scheduleId
       ? {
-          _id: record.scheduleId,
-          name: record.scheduleName,
-          startTime: record.scheduleStartTime,
-          endTime: record.scheduleEndTime,
-          expectedWorkingMinutes: record.scheduleExpectedMinutes,
-          breakMinutes: record.breakMinutes,
-        }
+        _id: record.scheduleId,
+        name: record.scheduleName,
+        startTime: record.scheduleStartTime,
+        endTime: record.scheduleEndTime,
+        expectedWorkingMinutes: record.scheduleExpectedMinutes,
+        breakMinutes: record.breakMinutes,
+      }
       : null;
 
     const prev = {

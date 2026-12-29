@@ -174,8 +174,8 @@ export default function LoginPage() {
                 onChange={(e) => setRole(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
               >
-                <option value="ADMIN">Administrator (Full Access — Add/Edit Employees)</option>
-                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Entry & Reports)</option>
+                <option value="ADMIN">Administrator (Full Access — Add Employees & Settings)</option>
+                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Attendance & Reports)</option>
               </select>
             </div>
           )}
@@ -188,10 +188,10 @@ export default function LoginPage() {
             {submitting
               ? 'Please wait...'
               : needsSetup
-              ? 'Create Administrator Account'
-              : isSignUp
-              ? 'Sign Up'
-              : 'Sign In'}
+                ? 'Create Administrator Account'
+                : isSignUp
+                  ? 'Sign Up'
+                  : 'Sign In'}
           </button>
 
           {!needsSetup && (
@@ -199,7 +199,23 @@ export default function LoginPage() {
               {isSignUp ? (
                 <>
                   Already have an account?{' '}
-                  <button
+                  {isSignUp && !needsSetup && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Account Role
+              </label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
+              >
+                <option value="ADMIN">Administrator (Full Access — Add Employees & Settings)</option>
+                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Attendance & Reports)</option>
+              </select>
+            </div>
+          )}
+
+          <button
                     type="button"
                     onClick={() => {
                       setIsSignUp(false);
@@ -213,7 +229,23 @@ export default function LoginPage() {
               ) : (
                 <>
                   Don&apos;t have an account?{' '}
-                  <button
+                  {isSignUp && !needsSetup && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Account Role
+              </label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
+              >
+                <option value="ADMIN">Administrator (Full Access — Add Employees & Settings)</option>
+                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Attendance & Reports)</option>
+              </select>
+            </div>
+          )}
+
+          <button
                     type="button"
                     onClick={() => {
                       setIsSignUp(true);
