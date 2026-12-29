@@ -56,13 +56,21 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
+  const register = async (name, username, password) => {
+    const res = await api.post('/auth/register', { name, username, password });
+    localStorage.setItem('pg_token', res.data.token);
+    setUser(res.data.user);
+    setNeedsSetup(false);
+    return res.data.user;
+  };
+
   const logout = () => {
     localStorage.removeItem('pg_token');
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, needsSetup, login, setupAdmin, logout, checkAuth }}>
+    <AuthContext.Provider value={{ user, loading, needsSetup, login, setupAdmin, register, logout, checkAuth }}>
       {children}
     </AuthContext.Provider>
   );

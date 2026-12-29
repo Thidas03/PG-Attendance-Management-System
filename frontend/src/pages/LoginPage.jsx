@@ -5,10 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export default function LoginPage() {
-  const { needsSetup, login, setupAdmin } = useAuth();
+  const { needsSetup, login, setupAdmin, register } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
+  const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -16,11 +17,13 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const showSignUpFields = needsSetup || isSignUp;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (needsSetup) {
+    if (showSignUpFields) {
       if (password !== confirmPassword) {
         setError('Passwords do not match.');
         return;
@@ -36,6 +39,9 @@ export default function LoginPage() {
       if (needsSetup) {
         await setupAdmin(name, username, password);
         toast.success('Administrator account created. Welcome to Pathumi Garment!');
+      } else if (isSignUp) {
+        await register(name, username, password);
+        toast.success('Account created and signed in!');
       } else {
         await login(username, password);
         toast.success('Signed in successfully.');
@@ -70,6 +76,13 @@ export default function LoginPage() {
                 </p>
               </div>
             </div>
+          ) : isSignUp ? (
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Create Account</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Sign up for a staff account to access attendance records.
+              </p>
+            </div>
           ) : (
             <div>
               <h2 className="text-lg font-semibold text-slate-900">Staff Sign In</h2>
@@ -85,10 +98,10 @@ export default function LoginPage() {
             </div>
           )}
 
-          {needsSetup && (
+          {showSignUpFields && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Administrator Full Name
+                {needsSetup ? 'Administrator Full Name' : 'Full Name'}
               </label>
               <input
                 type="text"
@@ -131,7 +144,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {needsSetup && (
+          {showSignUpFields && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Confirm Password
@@ -159,8 +172,44 @@ export default function LoginPage() {
               ? 'Please wait...'
               : needsSetup
               ? 'Create Administrator Account'
+              : isSignUp
+              ? 'Sign Up'
               : 'Sign In'}
           </button>
+
+          {!needsSetup && (
+            <div className="text-center text-xs text-slate-600 pt-1">
+              {isSignUp ? (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSignUp(false);
+                      setError('');
+                    }}
+                    className="font-semibold text-navy-800 hover:underline"
+                  >
+                    Sign In
+                  </button>
+                </>
+              ) : (
+                <>
+                  Don&apos;t have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSignUp(true);
+                      setError('');
+                    }}
+                    className="font-semibold text-navy-800 hover:underline"
+                  >
+                    Sign Up
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </div>

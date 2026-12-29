@@ -261,6 +261,35 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     return { data: { token: admin._id, user: sanitizeUser(admin) } };
   }
 
+  if (m === 'POST' && cleanUrl === '/auth/register') {
+    const users = readList(KEYS.USERS, []);
+    const uname = (data.username || '').trim().toLowerCase();
+    if (!data.name || data.name.trim().length < 2) {
+      throw httpError(400, 'Full name must be at least 2 characters.');
+    }
+    if (!uname || uname.length < 3) {
+      throw httpError(400, 'Username must be at least 3 characters.');
+    }
+    if (!data.password || data.password.length < 6) {
+      throw httpError(400, 'Password must be at least 6 characters.');
+    }
+    if (users.some((u) => u.username === uname)) {
+      throw httpError(409, 'Username already exists.');
+    }
+    const created = {
+      _id: uid('usr'),
+      name: data.name.trim(),
+      username: uname,
+      password: data.password,
+      role: users.length === 0 ? 'ADMIN' : 'ATTENDANCE_STAFF',
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    };
+    users.push(created);
+    writeList(KEYS.USERS, users);
+    return { data: { token: created._id, user: sanitizeUser(created) } };
+  }
+
   if (m === 'POST' && cleanUrl === '/auth/login') {
     const users = readList(KEYS.USERS, []);
     const uname = (data.username || '').trim().toLowerCase();
