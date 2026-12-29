@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { DatabaseBackup, RotateCcw, PlusCircle, HardDrive, FolderOpen } from 'lucide-react';
+import { DatabaseBackup, RotateCcw, PlusCircle, HardDrive, FolderOpen, Download, Upload } from 'lucide-react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal from '../components/ConfirmModal';
@@ -43,6 +43,55 @@ export default function BackupsPage() {
     }
   };
 
+  const handleDownloadJson = (b) => {
+    const blob = new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${b.name}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const snapshot = parsed.snapshot || parsed;
+      if (!snapshot.employees && !snapshot.attendance) {
+        toast.error('Invalid backup JSON file.');
+        return;
+      }
+      const backups = JSON.parse(localStorage.getItem('pg_ls_backups') || '[]');
+      const name = parsed.name || `imported_backup_${Date.now()}`;
+      if (!backups.some((x) => x.name === name)) {
+        backups.unshift({
+          name,
+          createdAt: parsed.createdAt || new Date().toISOString(),
+          triggerType: 'IMPORTED',
+          counts: parsed.counts || {
+            employees: (snapshot.employees || []).length,
+            attendance: (snapshot.attendance || []).length,
+            users: (snapshot.users || []).length,
+            auditlogs: (snapshot.auditlogs || []).length,
+          },
+          snapshot,
+        });
+        localStorage.setItem('pg_ls_backups', JSON.stringify(backups));
+      }
+      await api.post('/backups/restore', { backupName: name });
+      toast.success(`Restored from file "${file.name}".`);
+      loadBackups();
+    } catch {
+      toast.error('Failed to import backup file.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   const handleConfirmRestore = async () => {
     if (!restoreTarget) return;
     setRestoring(true);
@@ -68,14 +117,21 @@ export default function BackupsPage() {
           </p>
         </div>
 
-        <button
-          onClick={handleCreateBackup}
-          disabled={creating}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold shadow-sm disabled:opacity-50"
-        >
-          <PlusCircle className="w-4 h-4" />
-          {creating ? 'Creating Backup...' : 'Create Manual Backup Now'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold shadow-sm cursor-pointer">
+            <Upload className="w-4 h-4" />
+            Import Backup (.json)
+            <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
+          </label>
+          <button
+            onClick={handleCreateBackup}
+            disabled={creating}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold shadow-sm disabled:opacity-50"
+          >
+            <PlusCircle className="w-4 h-4" />
+            {creating ? 'Creating Backup...' : 'Create Manual Backup Now'}
+          </button>
+        </div>
       </div>
 
       {/* Location & USB Instructions */}
@@ -147,7 +203,16 @@ export default function BackupsPage() {
                       Employees: {b.counts?.employees ?? 0} | Attendance: {b.counts?.attendance ?? 0}{' '}
                       | Users: {b.counts?.users ?? 0} | Audit: {b.counts?.auditlogs ?? 0}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                      {b.snapshot && (
+                        <button
+                          onClick={() => handleDownloadJson(b)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-800 text-xs font-semibold"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          Download
+                        </button>
+                      )}
                       <button
                         onClick={() => setRestoreTarget(b)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold"

@@ -1,32 +1,11 @@
-import axios from 'axios';
+import { handleLocalRequest } from './localDb';
 
-const api = axios.create({
-  baseURL: '/api',
-  timeout: 15000,
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('pg_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      const isAuthEndpoint = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/setup');
-      if (!isAuthEndpoint) {
-        localStorage.removeItem('pg_token');
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login';
-        }
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+const api = {
+  get: (url, config = {}) => handleLocalRequest('GET', url, {}, config.params || {}),
+  post: (url, data = {}, config = {}) => handleLocalRequest('POST', url, data, config.params || {}),
+  put: (url, data = {}, config = {}) => handleLocalRequest('PUT', url, data, config.params || {}),
+  patch: (url, data = {}, config = {}) => handleLocalRequest('PATCH', url, data, config.params || {}),
+  delete: (url, config = {}) => handleLocalRequest('DELETE', url, {}, config.params || {}),
+};
 
 export default api;
