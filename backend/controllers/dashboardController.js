@@ -79,7 +79,10 @@ exports.getDashboardSummary = async (req, res, next) => {
     for (const r of monthRecords) {
       if (r.status === 'PRESENT') monthOverview.presentDays += 1;
       else if (r.status === 'ABSENT') monthOverview.absentDays += 1;
-      else if (r.status === 'HALF_DAY') monthOverview.halfDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        monthOverview.presentDays += 1;
+        monthOverview.halfDays += 1;
+      }
       else if (r.status === 'LEAVE') monthOverview.leaveDays += 1;
       else if (r.status === 'MISSING_TIME_ENTRY') monthOverview.missingDays += 1;
 

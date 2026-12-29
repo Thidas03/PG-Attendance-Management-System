@@ -215,7 +215,10 @@ exports.getMonthlyCalendar = async (req, res, next) => {
       bucket.totalRecorded += 1;
       if (r.status === 'PRESENT') bucket.present += 1;
       else if (r.status === 'ABSENT') bucket.absent += 1;
-      else if (r.status === 'HALF_DAY') bucket.halfDay += 1;
+      else if (r.status === 'HALF_DAY') {
+        bucket.present += 1;
+        bucket.halfDay += 1;
+      }
       else if (r.status === 'LEAVE') bucket.leave += 1;
       else if (r.status === 'HOLIDAY') bucket.holiday += 1;
       else if (r.status === 'WEEKLY_OFF') bucket.weeklyOff += 1;

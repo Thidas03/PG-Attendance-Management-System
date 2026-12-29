@@ -189,7 +189,10 @@ exports.getEmployeeById = async (req, res, next) => {
     for (const r of records) {
       if (r.status === 'PRESENT') summary.presentDays += 1;
       else if (r.status === 'ABSENT') summary.absentDays += 1;
-      else if (r.status === 'HALF_DAY') summary.halfDays += 1;
+      else if (r.status === 'HALF_DAY') {
+        summary.presentDays += 1;
+        summary.halfDays += 1;
+      }
       else if (r.status === 'LEAVE') summary.leaveDays += 1;
       else if (r.status === 'HOLIDAY') summary.holidayDays += 1;
       else if (r.status === 'WEEKLY_OFF') summary.weeklyOffDays += 1;
@@ -198,7 +201,7 @@ exports.getEmployeeById = async (req, res, next) => {
       summary.totalWorkingMinutes += r.workingMinutes || 0;
       summary.totalOvertimeMinutes += r.overtimeMinutes || 0;
     }
-    summary.totalWorkingDays = summary.presentDays + summary.halfDays * 0.5;
+    summary.totalWorkingDays = summary.presentDays - summary.halfDays * 0.5;
 
     res.json({ employee, summary, attendanceRecords: records });
   } catch (err) {
