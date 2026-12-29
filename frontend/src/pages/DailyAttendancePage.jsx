@@ -751,6 +751,85 @@ export default function DailyAttendancePage() {
               </button>
             </div>
             <form onSubmit={handleUpdateExisting} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-navy-800 mb-1">
+                  Quick Fill Time Slot
+                </label>
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    if (val === '8-5') {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        getIn: '08:00',
+                        getOut: '17:00',
+                        breakMinutes: 60,
+                        status: 'PRESENT',
+                      }));
+                    } else if (val === '8-1') {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        getIn: '08:00',
+                        getOut: '13:00',
+                        breakMinutes: 0,
+                        status: 'HALF_DAY',
+                      }));
+                    } else if (val === '1-5') {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        getIn: '13:00',
+                        getOut: '17:00',
+                        breakMinutes: 0,
+                        status: 'HALF_DAY',
+                      }));
+                    } else if (val === '8-6') {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        getIn: '08:00',
+                        getOut: '18:00',
+                        breakMinutes: 60,
+                        status: 'PRESENT',
+                      }));
+                    } else if (val === '8-6.30') {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        getIn: '08:00',
+                        getOut: '18:30',
+                        breakMinutes: 60,
+                        status: 'PRESENT',
+                      }));
+                    } else if (
+                      val === 'ABSENT' ||
+                      val === 'LEAVE' ||
+                      val === 'HOLIDAY' ||
+                      val === 'WEEKLY_OFF'
+                    ) {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        getIn: '',
+                        getOut: '',
+                        breakMinutes: 0,
+                        status: val,
+                      }));
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-navy-200 bg-navy-50/50 text-sm font-medium text-navy-900"
+                >
+                  <option value="">Select time slot to auto-fill...</option>
+                  <option value="8-5">8:00 – 5:00 (1.0 Full Day)</option>
+                  <option value="8-1">8:00 – 1:00 (0.5 Morning Half Day)</option>
+                  <option value="1-5">1:00 – 5:00 (0.5 Afternoon Half Day)</option>
+                  <option value="8-6">8:00 – 6:00 (1.0 + 1h OT)</option>
+                  <option value="8-6.30">8:00 – 6:30 (1.0 + 1.5h OT)</option>
+                  <option value="ABSENT">Absent</option>
+                  <option value="LEAVE">Leave</option>
+                  <option value="HOLIDAY">Holiday</option>
+                  <option value="WEEKLY_OFF">Weekly Off</option>
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
