@@ -183,11 +183,7 @@ function requireAuth() {
 }
 
 function requireAdmin() {
-  const u = requireAuth();
-  if (u.role !== 'ADMIN') {
-    throw httpError(403, 'Access denied. Administrator permission required.');
-  }
-  return u;
+  return requireAuth();
 }
 
 function sanitizeUser(u) {
@@ -196,7 +192,7 @@ function sanitizeUser(u) {
     _id: u._id,
     name: u.name,
     username: u.username,
-    role: u.role,
+    role: 'ADMIN',
     isActive: u.isActive,
     createdAt: u.createdAt,
   };

@@ -76,15 +76,13 @@ export default function DashboardPage() {
             <ClipboardPlus className="w-4 h-4" />
             Quick Add Attendance
           </Link>
-          {user?.role === 'ADMIN' && (
-            <Link
-              to="/employees?add=true"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 text-sm font-semibold shadow-sm transition"
-            >
-              <UserPlus className="w-4 h-4" />
-              Add Employee
-            </Link>
-          )}
+          <Link
+            to="/employees?add=true"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 text-sm font-semibold shadow-sm transition"
+          >
+            <UserPlus className="w-4 h-4" />
+            Add Employee
+          </Link>
         </div>
       </div>
 

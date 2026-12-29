@@ -36,7 +36,7 @@ export default function EmployeesPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isAdmin = user?.role === 'ADMIN';
+  const isAdmin = Boolean(user);
 
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -222,7 +222,7 @@ export default function EmployeesPage() {
           <h1 className="text-2xl font-bold text-slate-900">Employees</h1>
           <p className="text-sm text-slate-500">Manage factory workforce and employee profiles</p>
         </div>
-        {isAdmin ? (
+        {isAdmin && (
           <button
             onClick={openAddModal}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold shadow-sm"
@@ -230,10 +230,6 @@ export default function EmployeesPage() {
             <Plus className="w-4 h-4" />
             Add Employee
           </button>
-        ) : (
-          <span className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
-            Signed in as Attendance Staff (Admin account required to add/edit employees)
-          </span>
         )}
       </div>
 
@@ -271,11 +267,10 @@ export default function EmployeesPage() {
               key={opt.value}
               type="button"
               onClick={() => setStatusFilter(opt.value)}
-              className={`px-3.5 py-2 text-xs font-semibold transition ${
-                statusFilter === opt.value
-                  ? 'bg-navy-800 text-white'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`}
+              className={`px-3.5 py-2 text-xs font-semibold transition ${statusFilter === opt.value
+                ? 'bg-navy-800 text-white'
+                : 'text-slate-600 hover:bg-slate-50'
+                }`}
             >
               {opt.label}
             </button>
@@ -339,11 +334,10 @@ export default function EmployeesPage() {
                           </button>
                           <button
                             onClick={() => setConfirmToggle(emp)}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium ${
-                              emp.status === 'ACTIVE'
-                                ? 'bg-red-50 hover:bg-red-100 text-red-700'
-                                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
-                            }`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium ${emp.status === 'ACTIVE'
+                              ? 'bg-red-50 hover:bg-red-100 text-red-700'
+                              : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
+                              }`}
                           >
                             {emp.status === 'ACTIVE' ? (
                               <>

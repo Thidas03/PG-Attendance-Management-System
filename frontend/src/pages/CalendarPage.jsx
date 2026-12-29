@@ -42,7 +42,7 @@ export default function CalendarPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const toast = useToast();
-  const isAdmin = user?.role === 'ADMIN';
+  const isAdmin = Boolean(user);
 
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
