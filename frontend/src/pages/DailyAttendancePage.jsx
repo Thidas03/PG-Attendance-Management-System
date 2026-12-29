@@ -32,6 +32,7 @@ export default function DailyAttendancePage() {
   const [settings, setSettings] = useState({});
   const [schedules, setSchedules] = useState([]);
   const [dateAllocation, setDateAllocation] = useState(null);
+  const [allocatedMonth, setAllocatedMonth] = useState(initialDate.slice(0, 7));
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState('');
   const [designationFilter, setDesignationFilter] = useState('ALL');
@@ -60,6 +61,7 @@ export default function DailyAttendancePage() {
       const { settings: s, employees, records, allocation, schedules: activeScheds } = res.data;
       setSettings(s);
       setDateAllocation(allocation || null);
+      setAllocatedMonth(allocation?.allocatedMonth || date.slice(0, 7));
       setSchedules(activeScheds || []);
 
       const recMap = new Map(records.map((r) => [r.employeeId, r]));
@@ -115,7 +117,25 @@ export default function DailyAttendancePage() {
 
   const handleDateChange = (newDate) => {
     setDate(newDate);
+    setAllocatedMonth(newDate.slice(0, 7));
     setSearchParams({ date: newDate });
+  };
+
+  const handleAllocatedMonthChange = async (newMonth) => {
+    setAllocatedMonth(newMonth);
+    if (!newMonth || !/^\d{4}-\d{2}$/.test(newMonth)) return;
+    try {
+      const target = newMonth === date.slice(0, 7) ? null : newMonth;
+      const res = await api.post('/attendance/allocate-month', {
+        dates: [date],
+        allocatedMonth: target,
+        reason: target ? `Allocated from Daily Attendance (${date} → ${target})` : '',
+      });
+      toast.success(res.data.message);
+      loadDaily();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update allocated month.');
+    }
   };
 
   const designations = useMemo(() => {
@@ -320,6 +340,17 @@ export default function DailyAttendancePage() {
             />
           </div>
 
+          <div className="flex items-center gap-2 bg-indigo-50/70 px-3.5 py-2 rounded-xl border border-indigo-200 shadow-sm">
+            <span className="text-xs font-semibold text-indigo-700 uppercase">Count In:</span>
+            <input
+              type="month"
+              value={allocatedMonth}
+              onChange={(e) => handleAllocatedMonthChange(e.target.value)}
+              className="text-sm font-semibold text-indigo-900 bg-transparent focus:outline-none"
+              title="Choose which month this date's attendance and OT should be counted in"
+            />
+          </div>
+
           <button
             type="button"
             onClick={fillDefaultTimesForUnsaved}
@@ -353,13 +384,20 @@ export default function DailyAttendancePage() {
 
       {/* Allocation Banner */}
       {dateAllocation && dateAllocation.allocatedMonth !== date.slice(0, 7) && (
-        <div className="bg-indigo-50 border border-indigo-200 text-indigo-900 px-4 py-3 rounded-2xl text-xs font-medium flex items-center justify-between gap-2">
+        <div className="bg-indigo-50 border border-indigo-200 text-indigo-900 px-4 py-3 rounded-2xl text-xs font-medium flex flex-wrap items-center justify-between gap-2">
           <span>
             <strong>Month Allocation Active:</strong> Attendance entered for{' '}
             <strong>{date}</strong> will be counted under{' '}
             <strong>{dateAllocation.allocatedMonth}</strong> reports and calculations.
             {dateAllocation.reason ? ` (${dateAllocation.reason})` : ''}
           </span>
+          <button
+            type="button"
+            onClick={() => handleAllocatedMonthChange(date.slice(0, 7))}
+            className="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 font-semibold text-[11px]"
+          >
+            Reset to {date.slice(0, 7)}
+          </button>
         </div>
       )}
 
