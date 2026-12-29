@@ -276,12 +276,18 @@ export async function handleLocalRequest(method, url, data = {}, params = {}) {
     if (users.some((u) => u.username === uname)) {
       throw httpError(409, 'Username already exists.');
     }
+    const role =
+      users.length === 0
+        ? 'ADMIN'
+        : ['ADMIN', 'ATTENDANCE_STAFF'].includes(data.role)
+        ? data.role
+        : 'ATTENDANCE_STAFF';
     const created = {
       _id: uid('usr'),
       name: data.name.trim(),
       username: uname,
       password: data.password,
-      role: users.length === 0 ? 'ADMIN' : 'ATTENDANCE_STAFF',
+      role,
       isActive: true,
       createdAt: new Date().toISOString(),
     };

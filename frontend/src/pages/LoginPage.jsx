@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState('ADMIN');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -40,7 +41,7 @@ export default function LoginPage() {
         await setupAdmin(name, username, password);
         toast.success('Administrator account created. Welcome to Pathumi Garment!');
       } else if (isSignUp) {
-        await register(name, username, password);
+        await register(name, username, password, role);
         toast.success('Account created and signed in!');
       } else {
         await login(username, password);
@@ -160,6 +161,22 @@ export default function LoginPage() {
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500"
                 />
               </div>
+            </div>
+          )}
+
+          {isSignUp && !needsSetup && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Account Role
+              </label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-500"
+              >
+                <option value="ADMIN">Administrator (Full Access — Add/Edit Employees)</option>
+                <option value="ATTENDANCE_STAFF">Attendance Staff (Daily Entry & Reports)</option>
+              </select>
             </div>
           )}
 

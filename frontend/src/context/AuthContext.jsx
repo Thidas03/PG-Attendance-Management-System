@@ -56,8 +56,8 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
-  const register = async (name, username, password) => {
-    const res = await api.post('/auth/register', { name, username, password });
+  const register = async (name, username, password, role = 'ADMIN') => {
+    const res = await api.post('/auth/register', { name, username, password, role });
     localStorage.setItem('pg_token', res.data.token);
     setUser(res.data.user);
     setNeedsSetup(false);
